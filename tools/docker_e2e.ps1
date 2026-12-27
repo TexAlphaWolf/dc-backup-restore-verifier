@@ -25,6 +25,10 @@ New-Item -ItemType Directory -Force -Path $sub, $store | Out-Null
 Set-Content -NoNewline -Path (Join-Path $src "a.txt") -Value "alpha"
 Set-Content -NoNewline -Path (Join-Path $sub "b.txt") -Value "beta"
 
+# On Linux the image's non-root user (uid 10001) must be able to write the bind-mounted store; make it world-writable.
+# ($IsLinux/$IsMacOS are defined on PowerShell 7; on Windows PowerShell 5.1 they are absent and this is skipped.)
+if ($IsLinux -or $IsMacOS) { & chmod -R 0777 $work }
+
 $srcMount = "${src}:/src:ro"
 $storeMount = "${store}:/store"
 
