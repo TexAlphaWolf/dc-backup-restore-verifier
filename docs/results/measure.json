@@ -1,0 +1,35 @@
+{
+  "bverify": "1.0.0",
+  "fidelity": {
+    "files": 6,
+    "verified": 6,
+    "fidelity": 1.0,
+    "restore_seconds": 0.0007,
+    "source_mismatches": 0,
+    "ok": true
+  },
+  "corruption": {
+    "injected": 1,
+    "integrity_detected": 1,
+    "verify_caught": true,
+    "ok": true
+  },
+  "dedup": {
+    "snapshot1_files": 6,
+    "blobs_after_first": 5,
+    "new_blobs_second": 2,
+    "file_versions": 13,
+    "unique_blobs": 7,
+    "dedup_ratio": 0.4615
+  },
+  "trap": {
+    "cases": 3,
+    "passed": 3,
+    "recall": 1.0,
+    "detail": {
+      "clean-ok": true,
+      "corrupt-caught": true,
+      "missing-caught": true
+    }
+  }
+}

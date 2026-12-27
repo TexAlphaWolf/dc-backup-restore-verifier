@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      - run: pytest --cov
+
+  other-systems:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -e ".[dev]"
+      - run: pytest
+
+  lab:
+    name: disaster-recovery drill (back up, restore-verify, catch corruption)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -e .
+      - name: build the lab image
+        run: docker build -t bverify-lab -f lab/Dockerfile .
+      - name: run the drill
+        run: docker run --rm -e RUN=run1 -v "${{ github.workspace }}/lab-runs:/out" bverify-lab
+      - name: the backup verifies and the corrupted blob is caught
+        run: |
+          python - <<'PY'
+          import json
+          before = json.load(open("lab-runs/run1/verify-before.json"))
+          after = json.load(open("lab-runs/run1/integrity-after.json"))
+          assert before["ok"] and before["verified"] == before["files"], before
+          assert not after["ok"] and any(p["kind"] == "corrupt-blob" for p in after["problems"]), after
+          print("drill ok: verified", before["verified"], "files; corruption caught")
+          PY
+
+  docker:
+    name: docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t bverify .
+      - run: tools/docker_e2e.sh bverify
+
+  docker-pwsh:
+    name: docker flow from PowerShell
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t bverify .
+      - shell: pwsh
+        run: ./tools/docker_e2e.ps1 -Image bverify

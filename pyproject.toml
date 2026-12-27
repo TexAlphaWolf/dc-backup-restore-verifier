@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bverify"
+version = "1.0.0"
+description = "Back up a directory, then prove the backup by restoring it and verifying every byte, with RPO/RTO reporting"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Tex" }]
+keywords = ["backup", "restore", "verification", "integrity", "rpo", "rto", "disaster-recovery", "checksum"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "Topic :: System :: Archiving :: Backup",
+    "Topic :: System :: Recovery Tools",
+    "Programming Language :: Python :: 3 :: Only",
+]
+dependencies = []
+
+[project.optional-dependencies]
+measure = ["matplotlib>=3.9.2"]
+dev = [
+    "ruff>=0.8.4",
+    "mypy>=1.14.1",
+    "pytest>=8.3.4",
+    "pytest-cov>=6.0.0",
+    "matplotlib>=3.9.2",
+]
+
+[project.scripts]
+bverify = "bverify.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/TexAlphaWolf/dc-backup-restore-verifier"
+Source = "https://github.com/TexAlphaWolf/dc-backup-restore-verifier"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bverify"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF"]
+
+[tool.mypy]
+files = ["src"]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["matplotlib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=bverify --cov-report=term-missing --cov-fail-under=90"
+pythonpath = ["src", "tests"]
+
+[tool.coverage.run]
+branch = true
